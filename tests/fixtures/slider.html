@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head><title>Slider captcha</title>
+<style>
+.slider-captcha { position: relative; width: 320px; height: 160px; background: #ddd; border: 1px solid #999; }
+.slider-bar { position: absolute; bottom: 0; width: 100%; height: 30px; background: #eee; }
+.slider-handle { position: absolute; bottom: 0; left: 0; width: 30px; height: 30px; background: #4a90e2; cursor: pointer; }
+</style>
+</head>
+<body>
+    <div class="slider-captcha" id="slider-cap">
+        <canvas id="slide-canvas" width="320" height="130"></canvas>
+        <div class="slider-bar">
+            <div class="slider-handle" id="slide-btn"></div>
+        </div>
+    </div>
+</body>
+</html>

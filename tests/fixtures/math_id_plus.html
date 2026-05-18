@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="utf-8">
+    <meta name="csrf-token" content="abc123">
+    <title>Login Puskesmas</title>
+</head>
+<body>
+    <form method="POST" action="/login">
+        <input type="hidden" name="_token" value="abc123">
+
+        <div class="mb-4">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+
+        <div class="mb-4">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+
+        <div class="mb-6">
+            <label for="captcha">
+                Verifikasi: Berapa hasil dari
+                <span class="font-bold">7 + 8</span> ?
+            </label>
+            <input
+                type="number"
+                id="captcha"
+                name="captcha"
+                placeholder="Masukkan jawaban"
+                autocomplete="off"
+                required
+            >
+        </div>
+
+        <button type="submit">Masuk</button>
+    </form>
+</body>
+</html>

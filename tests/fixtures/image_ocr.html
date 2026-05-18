@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>Image captcha</title></head>
+<body>
+    <form action="/login" method="POST">
+        <input name="email" type="email">
+        <input name="password" type="password">
+
+        <label for="captcha">Type the code shown:</label>
+        <img id="captcha-img" src="/captcha.png" alt="captcha image" width="180" height="60">
+        <input type="text" id="captcha" name="captcha" required>
+
+        <button type="submit">Log in</button>
+    </form>
+</body>
+</html>

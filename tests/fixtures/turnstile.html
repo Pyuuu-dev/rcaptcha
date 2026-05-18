@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cloudflare Turnstile</title>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body>
+    <form action="/login" method="POST">
+        <input name="email" type="email">
+        <input name="password" type="password">
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAAExampleSiteKey"></div>
+        <button type="submit">Log in</button>
+    </form>
+</body>
+</html>

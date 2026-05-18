@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>reCAPTCHA v3</title>
+    <script src="https://www.google.com/recaptcha/api.js?render=6LcV3ExampleSiteKey1234567890abcde"></script>
+</head>
+<body>
+    <form action="/contact" method="POST">
+        <input name="email" type="email">
+        <textarea name="message"></textarea>
+        <input type="hidden" name="g-recaptcha-response" value="">
+        <button type="submit">Send</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,31 @@
+client: "puskesmas-demo"
+mode: "staging"
+
+allowed_domains:
+  - "puskesmas.ldctesting.my.id"
+  - "localhost"
+  - "127.0.0.1"
+
+testkeys:
+  recaptcha_v2: "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
+  recaptcha_v3: "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
+  hcaptcha:     "10000000-ffff-ffff-ffff-000000000001"
+  turnstile:    "1x00000000000000000000AA"
+
+detectors:
+  math:        {enabled: true}
+  recaptcha_v2: {enabled: true}
+  recaptcha_v3: {enabled: true}
+  hcaptcha:    {enabled: true}
+  turnstile:   {enabled: true}
+  image_ocr:   {enabled: false}
+  slider:      {enabled: false}
+
+adapter:
+  provider: null
+  api_key_env: null
+  timeout_seconds: 120
+
+audit:
+  log_file: "rcaptcha-audit.jsonl"
+  redact_inputs: true
