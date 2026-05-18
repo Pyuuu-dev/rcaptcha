@@ -2,7 +2,9 @@
 <html>
 <head>
     <title>Cloudflare Turnstile</title>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <!-- The real api.js is intentionally NOT loaded in this fixture: the
+         detector only needs the DOM marker, and asynchronously injecting
+         the real widget races with our test-key injector. -->
 </head>
 <body>
     <form action="/login" method="POST">

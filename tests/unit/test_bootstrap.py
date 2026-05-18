@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import os
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
@@ -34,13 +35,12 @@ from rcaptcha.bootstrap import (
     is_installed,
     run_first_time_setup,
     sha256_of,
+    tessdata_dir,
     tesseract_dir,
     tesseract_exe_path,
-    tessdata_dir,
     verify_sha256,
     write_installed_marker,
 )
-
 
 # ---------------------------------------------------------------------------
 # install_root + path resolution
@@ -159,8 +159,8 @@ def test_download_url_writes_file_with_progress(tmp_path: Path) -> None:
         opener=opener,
     )
     assert dest.read_bytes() == payload
-    # progress was reported at least once (final flush)
-    assert progress_calls or True  # tolerate small payloads (<chunk size)
+    # progress_calls is allowed to be empty for tiny payloads (<chunk size).
+    assert isinstance(progress_calls, list)
 
 
 def test_download_url_retries_on_transient_error(tmp_path: Path) -> None:
@@ -254,39 +254,60 @@ def test_clear_installation_handles_missing_root(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
+@pytest.fixture
+def _restore_runtime_globals():
+    """Restore globals mutated by configure_runtime() so other tests stay clean.
+
+    configure_runtime() touches:
+      - os.environ["PLAYWRIGHT_BROWSERS_PATH"]
+      - os.environ["TESSDATA_PREFIX"]
+      - pytesseract.pytesseract.tesseract_cmd
+    """
+    import pytesseract
+
+    original_tess_cmd = pytesseract.pytesseract.tesseract_cmd
+    saved_env = {k: os.environ.get(k) for k in ("PLAYWRIGHT_BROWSERS_PATH", "TESSDATA_PREFIX")}
+    # Start from a known-clean state.
+    for k in saved_env:
+        os.environ.pop(k, None)
+    try:
+        yield
+    finally:
+        pytesseract.pytesseract.tesseract_cmd = original_tess_cmd
+        for k, v in saved_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
 def test_configure_runtime_no_op_when_nothing_installed(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    _restore_runtime_globals,
 ) -> None:
-    monkeypatch.delenv("PLAYWRIGHT_BROWSERS_PATH", raising=False)
-    monkeypatch.delenv("TESSDATA_PREFIX", raising=False)
     configure_runtime(tmp_path)
     # Empty install root: env vars should remain unset.
-    assert "PLAYWRIGHT_BROWSERS_PATH" not in __import__("os").environ
-    assert "TESSDATA_PREFIX" not in __import__("os").environ
+    assert "PLAYWRIGHT_BROWSERS_PATH" not in os.environ
+    assert "TESSDATA_PREFIX" not in os.environ
 
 
 def test_configure_runtime_sets_browsers_path(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    _restore_runtime_globals,
 ) -> None:
     chromium_browsers_path(tmp_path).mkdir(parents=True)
-    monkeypatch.delenv("PLAYWRIGHT_BROWSERS_PATH", raising=False)
     configure_runtime(tmp_path)
-    assert (
-        __import__("os").environ.get("PLAYWRIGHT_BROWSERS_PATH")
-        == str(chromium_browsers_path(tmp_path))
-    )
+    assert os.environ.get("PLAYWRIGHT_BROWSERS_PATH") == str(chromium_browsers_path(tmp_path))
 
 
 def test_configure_runtime_sets_tesseract_cmd(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    _restore_runtime_globals,
 ) -> None:
     # Pretend Tesseract is installed.
     tesseract_dir(tmp_path).mkdir(parents=True)
     tesseract_exe_path(tmp_path).write_text("fake")
-    monkeypatch.delenv("TESSDATA_PREFIX", raising=False)
     configure_runtime(tmp_path)
-
-    import os
 
     import pytesseract
 
@@ -361,9 +382,7 @@ def test_first_time_setup_aborts_on_user_decline(
     assert calls == []
 
 
-def test_first_time_setup_aborts_on_eof(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_first_time_setup_aborts_on_eof(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def _eof(_prompt: str = "") -> str:
         raise EOFError
 

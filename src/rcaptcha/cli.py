@@ -100,15 +100,11 @@ def init(
 def setup(
     force: Annotated[
         bool,
-        typer.Option(
-            "--force", help="Re-download Chromium + Tesseract even if already installed"
-        ),
+        typer.Option("--force", help="Re-download Chromium + Tesseract even if already installed"),
     ] = False,
     yes: Annotated[
         bool,
-        typer.Option(
-            "--yes", "-y", help="Skip the confirmation prompt (for unattended installs)"
-        ),
+        typer.Option("--yes", "-y", help="Skip the confirmation prompt (for unattended installs)"),
     ] = False,
 ) -> None:
     """First-run download of Chromium + Tesseract OCR + Indonesian language data.

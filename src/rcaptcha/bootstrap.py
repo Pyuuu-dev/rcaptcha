@@ -23,6 +23,7 @@ without a real Windows environment.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import os
 import shutil
@@ -150,8 +151,7 @@ def verify_sha256(path: Path, expected: str) -> None:
     actual = sha256_of(path)
     if actual.lower() != expected.lower():
         raise BootstrapError(
-            f"checksum mismatch for {path.name}: expected {expected[:12]}..., "
-            f"got {actual[:12]}..."
+            f"checksum mismatch for {path.name}: expected {expected[:12]}..., got {actual[:12]}..."
         )
 
 
@@ -178,15 +178,11 @@ def download_url(
             last_exc = e
             # Clean partial file before retry.
             if dest.exists():
-                try:
+                with contextlib.suppress(OSError):
                     dest.unlink()
-                except OSError:
-                    pass
             if attempt == retries:
                 break
-    raise BootstrapError(
-        f"failed to download {url!r} after {retries} attempts: {last_exc}"
-    )
+    raise BootstrapError(f"failed to download {url!r} after {retries} attempts: {last_exc}")
 
 
 def _stream_to_disk(
@@ -299,14 +295,14 @@ def _summary_panel_text(root: Path) -> str:
 
 
 def run_first_time_setup(
-    console: "Console | None" = None,
+    console: Console | None = None,
     *,
     force: bool = False,
     assume_yes: bool = False,
     root: Path | None = None,
-    install_chromium: Callable[[Path, "Console | None"], None] | None = None,
-    install_tesseract: Callable[[Path, "Console | None"], None] | None = None,
-    install_tessdata: Callable[[Path, "Console | None"], None] | None = None,
+    install_chromium: Callable[[Path, Console | None], None] | None = None,
+    install_tesseract: Callable[[Path, Console | None], None] | None = None,
+    install_tessdata: Callable[[Path, Console | None], None] | None = None,
 ) -> None:
     """Interactive first-run wizard.
 
@@ -361,7 +357,7 @@ def run_first_time_setup(
 # ---------------------------------------------------------------------------
 
 
-def _install_chromium_default(root: Path, console: "Console | None") -> None:
+def _install_chromium_default(root: Path, console: Console | None) -> None:
     """Use Playwright's own driver to download Chromium into our folder."""
     browsers = chromium_browsers_path(root)
     browsers.mkdir(parents=True, exist_ok=True)
@@ -387,7 +383,7 @@ def _install_chromium_default(root: Path, console: "Console | None") -> None:
         )
 
 
-def _install_tesseract_default(root: Path, console: "Console | None") -> None:
+def _install_tesseract_default(root: Path, console: Console | None) -> None:
     """Download UB-Mannheim Tesseract installer and run it silently."""
     tess_dir = tesseract_dir(root)
     tess_dir.mkdir(parents=True, exist_ok=True)
@@ -426,7 +422,7 @@ def _install_tesseract_default(root: Path, console: "Console | None") -> None:
             )
 
 
-def _install_indonesian_tessdata_default(root: Path, console: "Console | None") -> None:
+def _install_indonesian_tessdata_default(root: Path, console: Console | None) -> None:
     """Drop ``ind.traineddata`` next to the bundled English data."""
     target_dir = tessdata_dir(root)
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -440,7 +436,7 @@ def _install_indonesian_tessdata_default(root: Path, console: "Console | None") 
 
 
 def _progress_factory(
-    console: "Console | None",
+    console: Console | None,
 ) -> Callable[[int, int | None], None]:
     """Return a progress callback that prints to console at most every 1 MB."""
     state = {"last_logged": 0}
