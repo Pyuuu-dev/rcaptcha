@@ -1,0 +1,100 @@
+========================================================
+  rcaptcha v0.3.0 - QA Captcha Automation untuk Windows
+========================================================
+
+SELAMAT DATANG.
+
+Folder ini berisi semua yang Anda butuhkan untuk menjalankan
+rcaptcha di Windows. Tidak perlu install Python atau dependency
+lain secara manual.
+
+
+-----------------------------------------------------------
+LANGKAH PERTAMA KALI (sekali saja, butuh internet ~215 MB)
+-----------------------------------------------------------
+
+1. Klik dua kali file:  1-Setup.bat
+   -> Akan mendownload Chromium browser dan Tesseract OCR.
+   -> Tunggu 3-5 menit. Selesai kalau ada pesan "Selesai".
+
+2. Klik dua kali file:  2-Inisialisasi-Project.bat
+   -> Masukkan nama klien (contoh: acme-staging).
+   -> File rcaptcha.client.yml akan dibuat di folder ini.
+   -> BUKA file tersebut dengan Notepad.
+   -> EDIT bagian "allowed_domains" supaya sesuai
+      domain yang diizinkan untuk dites.
+      Contoh:
+        allowed_domains:
+          - "staging.klien.local"
+          - "*.klien.local"
+   -> SIMPAN file.
+
+3. Klik dua kali file:  3-Validasi-Config.bat
+   -> Memastikan config valid sebelum dipakai.
+
+
+-----------------------------------------------------------
+PEMAKAIAN HARIAN
+-----------------------------------------------------------
+
+* 4-Deteksi-Captcha.bat
+  Cek captcha apa saja yang ada di sebuah halaman web.
+  -> Klik dua kali, masukkan URL, tekan Enter.
+
+* 5-Jalankan-Test.bat
+  Jalankan skenario test YAML end-to-end.
+  -> CARA TERMUDAH: drag file scenario.yml dari Explorer
+     dan jatuhkan di atas icon 5-Jalankan-Test.bat.
+  -> Atau klik dua kali, lalu masukkan path file scenario.
+
+* 6-Lihat-Audit.bat
+  Lihat ringkasan + 20 entri terakhir dari riwayat
+  detect/solve yang pernah dijalankan.
+
+
+-----------------------------------------------------------
+CONTOH SCENARIO SIAP COBA
+-----------------------------------------------------------
+
+Folder "scenarios\" sudah berisi:
+
+  puskesmas_smoke.yml
+    -> Skenario contoh untuk halaman demo
+       https://puskesmas.ldctesting.my.id/login
+    -> Cara coba: drag file ini ke 5-Jalankan-Test.bat
+
+
+-----------------------------------------------------------
+KALAU MUNCUL WARNING WINDOWS
+-----------------------------------------------------------
+
+"Windows protected your PC"
+  -> Klik "More info" -> "Run anyway".
+  -> Ini normal untuk aplikasi yang tidak di-sign secara
+     komersial. rcaptcha aman, sumber kodenya open di:
+     https://github.com/Pyuuu-dev/rcaptcha
+
+Antivirus mendeteksi rcaptcha.exe sebagai mencurigakan
+  -> False positive yang umum untuk aplikasi PyInstaller.
+  -> Whitelist folder rcaptcha\ di antivirus Anda.
+
+
+-----------------------------------------------------------
+DOKUMENTASI LENGKAP
+-----------------------------------------------------------
+
+Buka file:  docs\panduan-windows.md
+
+Berisi penjelasan lengkap setiap perintah, contoh skenario,
+penggunaan adapter berbayar (2Captcha/CapMonster), CI
+GitHub Actions, dan troubleshooting.
+
+
+-----------------------------------------------------------
+DUKUNGAN
+-----------------------------------------------------------
+
+Repo:  https://github.com/Pyuuu-dev/rcaptcha
+Issue: https://github.com/Pyuuu-dev/rcaptcha/issues
+
+Selamat menggunakan!

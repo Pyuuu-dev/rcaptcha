@@ -1,0 +1,20 @@
+name: "Puskesmas demo — math captcha smoke"
+target: "https://puskesmas.ldctesting.my.id/login"
+timeout_ms: 30000
+
+steps:
+  - action: goto
+    url: "{{ target }}"
+    wait_until: "domcontentloaded"
+
+  - action: detect_captcha
+    expect_types: ["math"]
+
+  - action: solve_captcha
+    dry_run: true
+
+  - action: assert_selector
+    selector: "#captcha"
+
+  - action: assert_url
+    contains: "/login"
