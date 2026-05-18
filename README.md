@@ -66,6 +66,30 @@ with sync_playwright() as p:
     page.click("button[type=submit]")
 ```
 
+## Windows distribution
+
+Pre-built `rcaptcha.exe` is available for Windows users who don't want to
+install Python. The `.exe` is self-contained except for two large
+dependencies (Chromium and Tesseract OCR) which are downloaded on first
+run into the user's `%LOCALAPPDATA%`.
+
+- **End users (Bahasa Indonesia):** see [`docs/panduan-windows.md`](docs/panduan-windows.md)
+- **Developers building the .exe:** see [`build/BUILD-WINDOWS.md`](build/BUILD-WINDOWS.md)
+- **Releases:** [github.com/Pyuuu-dev/rcaptcha/releases](https://github.com/Pyuuu-dev/rcaptcha/releases)
+
+The Windows ZIP includes 6 batch wrappers (in Bahasa Indonesia) so QA
+engineers can run common operations by double-clicking, including
+drag-and-drop YAML scenario execution.
+
+## Documentation
+
+- [`docs/integration.md`](docs/integration.md) — full integration guide
+  for Playwright/Selenium pytest, scenario YAML, adapter mode, and CI
+- [`docs/panduan-windows.md`](docs/panduan-windows.md) — Windows user
+  guide in Bahasa Indonesia
+- [`build/BUILD-WINDOWS.md`](build/BUILD-WINDOWS.md) — how to build the
+  Windows `.exe` distribution
+
 ## License
 
 MIT
