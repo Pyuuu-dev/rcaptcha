@@ -3,6 +3,10 @@
 This guide shows how to drop `rcaptcha` into a Playwright or Selenium pytest
 project so captchas stop blocking your end-to-end tests.
 
+> **Pengguna Windows yang non-technical:** lihat
+> [`panduan-windows.md`](panduan-windows.md) untuk instruksi
+> pemakaian `rcaptcha.exe` dalam Bahasa Indonesia.
+
 The rcaptcha philosophy: **never bypass production captchas**. Use one of these
 modes instead, depending on what the client owns:
 
