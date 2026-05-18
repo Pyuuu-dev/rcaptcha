@@ -47,6 +47,10 @@ dev = [
     "mypy>=1.10",
     "types-PyYAML",
 ]
+windows = [
+    "pyinstaller>=6.10",
+    "pyinstaller-hooks-contrib>=2024.7",
+]
 
 [project.scripts]
 rcaptcha = "rcaptcha.cli:app"
