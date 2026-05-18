@@ -11,11 +11,14 @@ env/
 
 # Distribution / packaging
 .Python
-build/
+# Python build/ artefact (NOT the project's build/ folder which holds
+# PyInstaller spec etc.). The negation below re-includes our build/.
+/build-tmp/
 dist/
 *.egg-info/
 *.egg
 pip-wheel-metadata/
+!build/
 
 # Test / coverage
 .pytest_cache/
