@@ -9,6 +9,7 @@ Subcommands:
 - ``rcaptcha test-run SCENARIO...``  — run YAML scenarios end-to-end
 - ``rcaptcha adapter ping``          — health check the configured adapter
 - ``rcaptcha audit ...``             — inspect the JSONL audit log
+- ``rcaptcha setup``                 — first-run download of Chromium + Tesseract
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from rcaptcha import bootstrap
 from rcaptcha.adapters.base import AdapterError
 from rcaptcha.adapters.factory import build_adapter
 from rcaptcha.core.audit import parse_since, read_audit_log
@@ -45,6 +47,11 @@ from rcaptcha.scenario.engine import (
     ScenarioRunner,
     load_scenario,
 )
+
+# Configure pytesseract / Playwright early so subcommands picked up
+# the user-local install (see rcaptcha.bootstrap). No-op when nothing
+# has been installed yet.
+bootstrap.configure_runtime()
 
 app = typer.Typer(
     name="rcaptcha",
@@ -82,6 +89,39 @@ def init(
             title="rcaptcha init",
         )
     )
+
+
+# ---------------------------------------------------------------------------
+# setup
+# ---------------------------------------------------------------------------
+
+
+@app.command()
+def setup(
+    force: Annotated[
+        bool,
+        typer.Option(
+            "--force", help="Re-download Chromium + Tesseract even if already installed"
+        ),
+    ] = False,
+    yes: Annotated[
+        bool,
+        typer.Option(
+            "--yes", "-y", help="Skip the confirmation prompt (for unattended installs)"
+        ),
+    ] = False,
+) -> None:
+    """First-run download of Chromium + Tesseract OCR + Indonesian language data.
+
+    Downloads run into a per-user folder (``%LOCALAPPDATA%\\rcaptcha`` on
+    Windows). Subsequent rcaptcha runs auto-detect the install — no need
+    to call this command again unless you upgrade rcaptcha or pass --force.
+    """
+    try:
+        bootstrap.run_first_time_setup(console, force=force, assume_yes=yes)
+    except bootstrap.BootstrapError as e:
+        err_console.print(f"[red]setup failed:[/red] {e}")
+        raise typer.Exit(code=1) from e
 
 
 # ---------------------------------------------------------------------------

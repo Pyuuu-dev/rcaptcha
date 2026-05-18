@@ -52,3 +52,50 @@ def test_help_runs() -> None:
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
     assert "rcaptcha" in result.output.lower()
+
+
+# ---------------------------------------------------------------------------
+# setup subcommand
+# ---------------------------------------------------------------------------
+
+
+def test_setup_help_lists_flags() -> None:
+    result = runner.invoke(app, ["setup", "--help"])
+    assert result.exit_code == 0
+    assert "--force" in result.output
+    assert "--yes" in result.output
+
+
+def test_setup_invokes_bootstrap_wizard(monkeypatch) -> None:
+    captured = {"called_with": None}
+
+    def fake_wizard(console, *, force, assume_yes):
+        captured["called_with"] = {"force": force, "assume_yes": assume_yes}
+
+    monkeypatch.setattr("rcaptcha.cli.bootstrap.run_first_time_setup", fake_wizard)
+    result = runner.invoke(app, ["setup", "--yes"])
+    assert result.exit_code == 0
+    assert captured["called_with"] == {"force": False, "assume_yes": True}
+
+
+def test_setup_force_flag_propagates(monkeypatch) -> None:
+    captured = {"called_with": None}
+
+    def fake_wizard(console, *, force, assume_yes):
+        captured["called_with"] = {"force": force, "assume_yes": assume_yes}
+
+    monkeypatch.setattr("rcaptcha.cli.bootstrap.run_first_time_setup", fake_wizard)
+    result = runner.invoke(app, ["setup", "--force", "--yes"])
+    assert result.exit_code == 0
+    assert captured["called_with"] == {"force": True, "assume_yes": True}
+
+
+def test_setup_reports_bootstrap_error(monkeypatch) -> None:
+    from rcaptcha.bootstrap import BootstrapError
+
+    def fake_wizard(console, *, force, assume_yes):
+        raise BootstrapError("download failed")
+
+    monkeypatch.setattr("rcaptcha.cli.bootstrap.run_first_time_setup", fake_wizard)
+    result = runner.invoke(app, ["setup", "--yes"])
+    assert result.exit_code == 1
